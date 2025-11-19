@@ -1,0 +1,121 @@
+IMPORTANT:
+Do NOT use Replit DB, do NOT use any Lovable built-in database, auth, ORM, storage, or server features. 
+ONLY use:
+- PostgreSQL (external)
+- Prisma ORM
+- Node.js + TypeScript (Express or Fastify)
+- JWT authentication implemented manually
+- React + Vite + Tailwind for frontend
+
+Build a full-stack project called **NutriGuide**.
+
+Stack requirements:
+Backend:
+- Node.js (18+)
+- TypeScript
+- Express or Fastify
+- Prisma ORM (connected to PostgreSQL — no other DB allowed)
+- Zod for validation
+- bcrypt for password hashing
+- jsonwebtoken for JWT access+refresh tokens
+- No Replit or Lovable inbuilt auth
+- No Replit storage APIs
+- No filesystem database
+- Only PostgreSQL through Prisma
+
+Database:
+- PostgreSQL ONLY (running locally on my machine)
+- Provide a docker-compose.yml to start Postgres and pgAdmin
+- Provide a .env.example with PostgreSQL connection string
+
+Frontend:
+- React + Vite + TypeScript
+- Tailwind CSS
+- React Router
+- React Query (or SWR)
+- No Lovable UI kit unless plain CSS/React
+- No magic auto-generation of backend by Lovable — you must code endpoints clearly
+
+Project features:
+1. User Auth (Register, Login, Refresh Token)
+2. Profile Setup (age, height, weight, activity, goal)
+3. Meal Recommendation Engine (calorie calculation + recipe selection)
+4. Recipe Browser (filters + search)
+5. Nutrition Analyzer API endpoint
+6. Food Logging
+7. Weekly Grocery List generator
+8. Habit Tracker (water, steps, etc.)
+9. Dashboard showing today’s meals + streaks
+
+API Endpoints (must be implemented):
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/refresh
+- GET /api/profile
+- PUT /api/profile
+- POST /api/meals/generate
+- GET /api/meals/today
+- GET /api/recipes
+- GET /api/recipes/:id
+- POST /api/food/analyze
+- POST /api/food/log
+- GET /api/grocery/list
+- GET /api/habits
+- POST /api/habits/:id/track
+
+Backend structure:
+- src/
+  - server.ts
+  - routes/
+  - controllers/
+  - middleware/
+  - utils/
+  - services/
+  - prisma/
+
+Prisma:
+- Provide prisma/schema.prisma with all tables:
+  users
+  profiles
+  ingredients
+  recipes
+  recipe_ingredients
+  meal_plans
+  meal_plan_items
+  food_logs
+  habits
+
+Also include:
+- prisma/seed.ts (creates sample ingredients, recipes, and demo user)
+- README with instructions to run:
+  - docker compose up
+  - npx prisma migrate dev
+  - npx prisma db seed
+  - npm run dev for backend
+  - npm run dev for frontend
+
+Meal planning logic:
+- Implement Mifflin-St Jeor BMR
+- Activity multiplier
+- Goal adjustments (lose, maintain, gain)
+- Meal splits (30/35/25/10)
+- Recipe matching with calorie tolerance ±10%
+- Protein target = 1.2–1.8 g per kg of bodyweight
+
+IMPORTANT RULES:
+- Do NOT use any auto-generated Lovable backend or hidden helpers.
+- Do NOT use Replit DB.
+- Do NOT use Supabase, Firebase, or Prisma SQLite.
+- Use ONLY PostgreSQL via Prisma.
+- All code must run on a normal laptop.
+
+Deliverables:
+1. Complete backend code
+2. Complete frontend pages
+3. docker-compose.yml
+4. .env.example
+5. Prisma schema + seeds
+6. Full API documentation (Markdown or OpenAPI)
+7. README instructions for running locally
+
+Now generate the entire project using ONLY these rules.
