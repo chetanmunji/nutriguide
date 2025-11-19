@@ -20,9 +20,9 @@ export default function Navbar() {
       <nav className="hidden md:flex items-center justify-between px-6 py-4 bg-background border-b">
         <div className="flex items-center gap-8">
           <Link href="/">
-            <a className="text-2xl font-bold text-primary" data-testid="link-home">
+            <span className="text-2xl font-bold text-primary cursor-pointer" data-testid="link-home">
               NutriGuide
-            </a>
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             {navItems.map((item) => {
@@ -30,14 +30,15 @@ export default function Navbar() {
               const isActive = location === item.path;
               return (
                 <Link key={item.path} href={item.path}>
-                  <Button
-                    variant={isActive ? "secondary" : "ghost"}
-                    className="gap-2"
+                  <span
+                    className={`inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer hover-elevate ${
+                      isActive ? "bg-secondary text-secondary-foreground" : "hover:bg-muted"
+                    }`}
                     data-testid={`link-${item.label.toLowerCase().replace(" ", "-")}`}
                   >
                     <Icon className="w-4 h-4" />
                     {item.label}
-                  </Button>
+                  </span>
                 </Link>
               );
             })}

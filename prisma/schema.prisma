@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  profile       Profile?
+  mealPlans     MealPlan[]
+  foodLogs      FoodLog[]
+  habits        Habit[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Profile {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  age           Int
+  gender        String
+  height        Float    // in cm
+  weight        Float    // in kg
+  activityLevel String   // sedentary, light, moderate, active, very_active
+  goal          String   // lose, maintain, gain
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Ingredient {
+  id               String             @id @default(uuid())
+  name             String             @unique
+  calories         Float              // per 100g
+  protein          Float              // grams per 100g
+  carbs            Float              // grams per 100g
+  fats             Float              // grams per 100g
+  category         String             // produce, protein, grains, dairy, pantry
+  createdAt        DateTime           @default(now())
+  
+  recipeIngredients RecipeIngredient[]
+
+  @@map("ingredients")
+}
+
+model Recipe {
+  id          String             @id @default(uuid())
+  name        String
+  description String?
+  mealType    String             // breakfast, lunch, dinner, snack
+  prepTime    Int                // in minutes
+  servings    Int
+  calories    Float              // total calories
+  protein     Float              // total grams
+  carbs       Float              // total grams
+  fats        Float              // total grams
+  imageUrl    String?
+  createdAt   DateTime           @default(now())
+  
+  ingredients RecipeIngredient[]
+  mealPlanItems MealPlanItem[]
+
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id           String     @id @default(uuid())
+  recipeId     String
+  ingredientId String
+  quantity     Float      // in grams
+  
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, ingredientId])
+  @@map("recipe_ingredients")
+}
+
+model MealPlan {
+  id        String         @id @default(uuid())
+  userId    String
+  date      DateTime
+  targetCalories Float
+  createdAt DateTime       @default(now())
+  
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     MealPlanItem[]
+
+  @@map("meal_plans")
+}
+
+model MealPlanItem {
+  id         String   @id @default(uuid())
+  mealPlanId String
+  recipeId   String
+  mealType   String   // breakfast, lunch, dinner, snack
+  createdAt  DateTime @default(now())
+  
+  mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@map("meal_plan_items")
+}
+
+model FoodLog {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime
+  mealType  String   // breakfast, lunch, dinner, snack
+  foodName  String
+  calories  Float
+  protein   Float
+  carbs     Float
+  fats      Float
+  quantity  Float    @default(1)
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("food_logs")
+}
+
+model Habit {
+  id        String        @id @default(uuid())
+  userId    String
+  name      String
+  icon      String        // water, steps, sleep, custom
+  goal      Float
+  unit      String        // glasses, steps, hours, etc
+  createdAt DateTime      @default(now())
+  
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tracking  HabitTracking[]
+
+  @@map("habits")
+}
+
+model HabitTracking {
+  id        String   @id @default(uuid())
+  habitId   String
+  date      DateTime
+  value     Float
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@map("habit_tracking")
+}
